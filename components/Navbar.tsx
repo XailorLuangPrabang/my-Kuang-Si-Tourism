@@ -16,7 +16,7 @@ export default function Navbar() {
             href="/"
             className="text-gray-700 hover:text-blue-600 font-medium transition-colors"
           >
-            Home
+            home
           </Link>
           <Link
             href="/about"
