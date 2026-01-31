@@ -1,65 +1,145 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
+
+// ຮູບພາບສໍາລັບ Gallery
+const images = [
+  "/images/1.jpg", "/images/2.jpg", "/images/3.jpg", "/images/4.jpg", "/images/5.jpg",
+];
 
 export default function Home() {
+  const [current, setCurrent] = useState(0);
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+
+  useEffect(() => {
+    if (!isAutoPlay) return;
+    const interval = setInterval(() => {
+      setCurrent((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isAutoPlay]);
+
+  const prevSlide = () => {
+    setIsAutoPlay(false);
+    setCurrent(current === 0 ? images.length - 1 : current - 1);
+  };
+
+  const nextSlide = () => {
+    setIsAutoPlay(false);
+    setCurrent(current === images.length - 1 ? 0 : current + 1);
+  };
+
+  const goToSlide = (index: number) => {
+    setIsAutoPlay(false);
+    setCurrent(index);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main className="font-sans">
+      {/* Hero Section */}
+      <section className="relative h-screen w-full overflow-hidden">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/images/1.jpg"
+          alt="ນ້ຳຕົກກວາງຊີ"
+          fill
+          className="object-cover"
           priority
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+        <div className="absolute inset-0 bg-black/50 flex flex-col justify-center items-center text-center px-4">
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 drop-shadow-lg">
+            ນ້ຳຕົກກວາງຊີ
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-white text-xl md:text-3xl mb-8 max-w-3xl">
+            ເວັບໄຊທ໌ຂໍ້ມູນການທ່ອງທ່ຽວຫຼວງພະບາງ
           </p>
+          <div className="flex flex-wrap gap-5 justify-center">
+            <Link href="/places" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl shadow-lg transition transform hover:scale-105">
+              ສະຖານທີ່
+            </Link>
+            <Link href="/map" className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-xl shadow-lg transition transform hover:scale-105">
+              ແຜນທີ່
+            </Link>
+            <Link href="/review" className="bg-amber-500 hover:bg-amber-600 text-white px-8 py-4 rounded-xl shadow-lg transition transform hover:scale-105">
+              ຄວາມຄິດເຫັນ
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Gallery Section */}
+      <section className="py-20 px-4 md:px-20 bg-gray-50">
+        <h2 className="text-4xl md:text-5xl font-bold text-center mb-8 text-blue-600">
+          ຮູບພາບຂອງນ້ຳຕົກ
+        </h2>
+        <div className="relative max-w-5xl mx-auto">
+          <div className="relative h-[400px] md:h-[500px] rounded-xl overflow-hidden shadow-lg">
+            {images.map((img, idx) => (
+              <div
+                key={idx}
+                className={`absolute inset-0 transition-all duration-700 ease-in-out ${idx === current ? "opacity-100 scale-100" : "opacity-0 scale-105"
+                  }`}
+              >
+                <Image src={img} alt={`ນ້ຳຕົກ ${idx + 1}`} fill className="object-cover" />
+              </div>
+            ))}
+          </div>
+
+          {/* Buttons */}
+          <button onClick={prevSlide} className="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-lg hover:scale-110 transition">
+            ◀
+          </button>
+          <button onClick={nextSlide} className="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-lg hover:scale-110 transition">
+            ▶
+          </button>
+
+          {/* Dots */}
+          <div className="flex justify-center mt-4 gap-2">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => goToSlide(idx)}
+                className={`rounded-full transition-all ${idx === current ? "w-10 h-3 bg-blue-600" : "w-3 h-3 bg-gray-300 hover:bg-gray-400"
+                  }`}
+              />
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* About Section */}
+      <section className="py-24 px-6 md:px-20 bg-white">
+        <h2 className="text-4xl md:text-5xl font-bold text-center text-green-600 mb-6">
+          ກ່ຽວກັບນ້ຳຕົກ
+        </h2>
+        <p className="text-center text-gray-700 text-xl max-w-3xl mx-auto mb-12">
+          ນ້ຳຕົກກວາງຊີ ຕັ້ງຢູ່ຫ່າງຈາກເມືອງຫຼວງພະບາງ 30 ກິໂລແມັດ ແລະເປັນຈຸດທ່ອງທ່ຽວຍອດນິຍົມ
+        </p>
+
+        <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          <div className="p-6 bg-blue-50 rounded-xl shadow-lg hover:shadow-xl transition transform hover:scale-105">
+            <h3 className="font-bold mb-2">📍 ທີ່ຕັ້ງ</h3>
+            <p>ເມືອງຊຽງເງິນ, ແຂວງຫຼວງພະບາງ</p>
+          </div>
+          <div className="p-6 bg-green-50 rounded-xl shadow-lg hover:shadow-xl transition transform hover:scale-105">
+            <h3 className="font-bold mb-2">⏰ ເວລາເປີດ</h3>
+            <p>08:00 - 17:30 ທຸກມື້</p>
+          </div>
+          <div className="p-6 bg-amber-50 rounded-xl shadow-lg hover:shadow-xl transition transform hover:scale-105">
+            <h3 className="font-bold mb-2">💵 ລາຄາ</h3>
+            <p>40,000 ກີບ / ຄົນ</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Call to Action / Footer */}
+      <section className="py-16 bg-gradient-to-r from-blue-600 to-green-600 text-white text-center">
+        <h2 className="text-3xl md:text-4xl font-bold mb-4">ພ້ອມທີ່ຈະມາສຳຫຼວດ?</h2>
+        <Link href="/places" className="inline-block bg-white text-blue-600 px-10 py-4 rounded-xl shadow-lg hover:scale-105 transition">
+          ເລີ່ມຕົ້ນ
+        </Link>
+      </section>
+    </main>
   );
 }
